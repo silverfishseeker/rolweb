@@ -1,0 +1,6 @@
+<%# expected params: list, list_id, model %>
+<% CartaCache.store(list, list_id) %>
+<% list.ids.each do |id| %>
+    <turbo-frame id="<%= "#{model.underscore}_frame_#{id}" %>" class="carta" loading="lazy"
+        src="<%= carta_path(model: model, id: id, list_id: list_id) %>"></turbo-frame>
+<% end %>

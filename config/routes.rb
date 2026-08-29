@@ -57,6 +57,8 @@ Rails.application.routes.draw do
 
   get 'images/:id/download', to: 'images#download', as: 'download_image'
 
+  get '/carta', to: 'cartas#show', as: 'carta'
+
   get '/reglas', to: 'info#reglas'
   get '/estadosAlterados', to: 'info#estadosAlterados'
   get '/avisolegal', to: 'info#avisolegal'
