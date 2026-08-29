@@ -21,11 +21,7 @@
 <% end %>
     
 <h1>Habilidades relacionadas:</h1>
-<div class="carta-grid_container">
-    <% @x.habilidads.includes(:categs, :mobs, :rich_text_efecto).each do |habil| %>
-        <%= render "habilidads/habilidad", habil: habil %>
-    <% end %>
-</div>
+<%= render "habilidads/lista", habilidades: @x.habilidads %>
 <% clases=@x.clases
    if clases.any? %>
     <h1>Clases relacionadas</h1>

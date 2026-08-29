@@ -3,8 +3,6 @@
 <h2><%=@titulo%></h2>
 
 <div class="carta-grid_container carta-grid_container_clase">
-    <% @xs.each do |clase| %>
-        <%= render "clase", clase: clase %>
-    <% end %>
+    <%= render "cartas/carta_list", list: @xs, model: "Clase" %>
 </div>
 

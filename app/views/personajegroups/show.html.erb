@@ -10,6 +10,13 @@
   <br>
   <br>
 
+  <% if @x.personajes.any? %>
+    <h1>Personajes:</h1>
+    <div class="carta-grid_container carta-grid_container_clase">
+      <%= render "cartas/carta_list", list: @x.personajes, model: "Personaje" %>
+    </div>
+  <% end %>
+
   <%= link_to "Volver", personajegroups_path, class: "btn btn-primary" %>
 </div>
 

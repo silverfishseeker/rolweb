@@ -1,17 +1,13 @@
-# Endpoint único para servir la carta perezosa de cualquier modelo, en vez de
-# tener una acción "carta" por cada controlador de modelo. Recibe el modelo, el
-# id, y (opcionalmente) un list_id de CartaCache para evitar volver a consultar
-# la BD si el registro sigue en la lista que lo cacheó.
 class CartasController < ApplicationController
   configure_access :show, level: :unlogged
 
-  # Whitelist de modelos servibles por esta ruta: qué partial renderiza su carta
-  # y bajo qué nombre de local espera el registro (algunos partials no usan el
-  # nombre "estándar", p.ej. habilidads/_habilidad espera `habil`, no `habilidad`).
   CARTAS = {
     "Habilidad" => { model: Habilidad, partial: "habilidads/habilidad", local: :habil },
     "Clase"     => { model: Clase,     partial: "clases/clase",         local: :clase },
     "Item"      => { model: Item,      partial: "items/item",           local: :item },
+    "Picture"   => { model: Picture,   partial: "pictures/picture",     local: :x },
+    "Mob"       => { model: Mob,       partial: "mobs/mob",             local: :mob },
+    "Personaje" => { model: Personaje, partial: "personajes/personaje", local: :personaje },
   }.freeze
 
   def show

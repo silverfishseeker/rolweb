@@ -23,8 +23,8 @@
 <% if @x.items.any? %>
     <h1>Items relacionados:</h1>
     <div class="carta-grid_container">
-        <% @x.items.includes(:clases, :rich_text_efecto).order(:nombre).each do |it| %>
-            <%= render "items/item", item: it %>
-        <% end %>
+        <%= render "cartas/carta_list",
+            list: @x.items.includes(:clases, :rich_text_efecto).order(:nombre),
+            model: "Item" %>
     </div>
 <% end %>

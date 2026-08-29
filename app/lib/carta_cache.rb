@@ -6,9 +6,9 @@ class CartaCache
     @memory_cache ||= ActiveSupport::Cache::MemoryStore.new
   end
 
-  # No ejecuta la query
+  # No ejecuta la query. list.model.merge(list) limpia relations de asociación para poder serializarlas en caché.
   def self.store(list, list_id)
-    memory_cache.write(list_id, list, expires_in: EXPIRES_IN, unless_exist: true)
+    memory_cache.write(list_id, list.model.merge(list), expires_in: EXPIRES_IN, unless_exist: true)
   end
 
   def self.fetch(list_id, id)

@@ -2,9 +2,9 @@
     <h2><%=link_to x.nombre, x%></h2>
 
     <div class="carta-grid_container">
-        <% x.items.includes(:clases, :rich_text_efecto).order(coste: :asc, nombre: :asc).each do |item| %>
-            <%= render "items/item", item: item %>
-        <% end %>
+        <%= render "cartas/carta_list",
+            list: x.items.includes(:clases, :rich_text_efecto).order(coste: :asc, nombre: :asc),
+            model: "Item", list_id: "#{request.fullpath}/categ_#{x.id}" %>
     </div>
 
     <br>

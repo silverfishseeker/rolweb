@@ -1,4 +1,5 @@
-<%# expected params: list, list_id, model %>
+<%# expected params: list, model, (optional) list_id %>
+<% list_id = local_assigns[:list_id] || request.fullpath %>
 <% CartaCache.store(list, list_id) %>
 <% list.ids.each do |id| %>
     <turbo-frame id="<%= "#{model.underscore}_frame_#{id}" %>" class="carta" loading="lazy"

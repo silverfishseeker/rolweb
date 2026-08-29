@@ -1,5 +1,12 @@
+<%# expected params: habilidades, (optional) list_id %>
+<%
+    scoped = habilidades.includes(:categs, :mobs, :rich_text_efecto).hide(defined?(@secreto) ? true : false).order(:nivel, :nombre)
+    list_id = local_assigns[:list_id]
+%>
 <div class="carta-grid_container">
-    <% habilidades.includes(:categs, :mobs, :rich_text_efecto).hide(defined?(@secreto) ? true : false).order(:nivel, :nombre).each do |habil| %>
-        <%= render "habilidads/habilidad", habil: habil %>
+    <% if list_id %>
+        <%= render "cartas/carta_list", list: scoped, model: "Habilidad", list_id: list_id %>
+    <% else %>
+        <%= render "cartas/carta_list", list: scoped, model: "Habilidad" %>
     <% end %>
 </div>

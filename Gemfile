@@ -79,9 +79,6 @@ gem 'httparty'
 # gem "dartsass-rails", "~> 0.5.1"
 gem "sassc"
 
-# paginación de modelos
-gem 'kaminari'
-
 # para el minio
 gem 'aws-sdk-s3'
 

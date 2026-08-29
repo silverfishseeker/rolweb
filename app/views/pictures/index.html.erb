@@ -17,11 +17,5 @@
 
 
 <div class="carta-grid_container blackBackground">
-    <% @xs.each do |x| %>
-        <%= render "picture", x: x %>
-    <% end %>
-</div>
-
-<div class="pagination">
-  <%= paginate @xs %>
+    <%= render "cartas/carta_list", list: @xs, model: "Picture" %>
 </div>

@@ -17,8 +17,8 @@
     </div>
 
     <div class="carta-grid_container">
-        <% @x.items.includes(:clases, :rich_text_efecto).order(coste: :asc, nombre: :asc).each do |item| %>
-            <%= render "items/item", item: item %>
-        <% end %>
+        <%= render "cartas/carta_list",
+            list: @x.items.includes(:clases, :rich_text_efecto).order(coste: :asc, nombre: :asc),
+            model: "Item" %>
     </div>
 </div>
