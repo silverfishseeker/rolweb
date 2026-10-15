@@ -19,7 +19,7 @@ class Habilidad < ApplicationRecord
     personajeHasHabilidads.find_each do |phh|
       ordenado = phh.ordenados.first
       next if ordenado.list.to_sym == new_list
-      min = Pj::Ordenado.where(personaje_id: phh.personaje_id, list: new_list).minimum(:position) || 0
+      min = Ordenado.where(entidad: phh.personaje, list: new_list).minimum(:position) || 0
       ordenado.update!(list: new_list, position: min - 1)
     end
   end

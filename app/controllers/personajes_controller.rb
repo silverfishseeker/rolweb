@@ -156,9 +156,9 @@ class PersonajesController < ModelController
         seq_key: phi.id,
         before: begin
           list = isInInventario ? :inventario : :equipo
-          candidates = Pj::Ordenado
-              .where(personaje_id: @x.id, list: list)
-              .where("position > ?", phi.ordenado_for(list).position)
+          ordenado = phi.ordenado_for(list)
+          candidates = Ordenado.where(entidad: @x, list: list)
+              .where("position > ?", ordenado.position)
               .order(:position)
           sibling = list == :equipo ?
             candidates.find { |o| o.ordenable.isEquipped }
@@ -399,10 +399,10 @@ class PersonajesController < ModelController
       end
 
     when "reorder"
-      a = Pj::Ordenado.find(params[:a])
-      b = Pj::Ordenado.find(params[:b])
-      raise ActiveRecord::RecordNotFound unless a.personaje_id == @x.id && b.personaje_id == @x.id
-      Pj::Ordenado.transaction do
+      a = Ordenado.find(params[:a])
+      b = Ordenado.find(params[:b])
+      raise ActiveRecord::RecordNotFound unless a.entidad == @x && b.entidad == @x
+      Ordenado.transaction do
         a.position, b.position = b.position, a.position
         a.save!
         b.save!

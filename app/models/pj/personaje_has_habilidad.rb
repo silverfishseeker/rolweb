@@ -13,7 +13,7 @@ class Pj::PersonajeHasHabilidad < ApplicationRecord
 
   include Ordenable
   def ordenado_lists
-    [TIPO_TO_LIST.fetch(habilidad.tipo)]
+    [[personaje, TIPO_TO_LIST.fetch(habilidad.tipo)]]
   end
   TIPO_TO_LIST = {
     0 => :activas,

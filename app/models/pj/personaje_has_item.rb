@@ -19,6 +19,6 @@ class Pj::PersonajeHasItem < ApplicationRecord
 
   include Ordenable
   def ordenado_lists
-    [:inventario, :equipo]
+    [[personaje, :inventario], [personaje, :equipo]]
   end
 end

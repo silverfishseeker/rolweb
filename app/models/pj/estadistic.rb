@@ -14,7 +14,7 @@ class Pj::Estadistic < ApplicationRecord
 
   include Ordenable
   def ordenado_lists
-    [:estadisticas]
+    [[personaje, :estadisticas]]
   end
 
   def value

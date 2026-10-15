@@ -1,5 +1,6 @@
 class Pj::ParteCuerpo < ApplicationRecord
   #attributes: nombre, tipo, mapeo, saludmax, saludact
+  belongs_to :personaje
   has_one :modificable, as: :owner, class_name: "Pj::Modificable", dependent: :destroy, autosave: true
   has_many :hasEstadoalterados,
     class_name: "Pj::HasEstadoalterado",
@@ -17,7 +18,7 @@ class Pj::ParteCuerpo < ApplicationRecord
 
   include Ordenable
   def ordenado_lists
-    [:partes_cuerpo]
+    [[personaje, :partes_cuerpo]]
   end
 
   def default_mapeos sMax 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_13_110000) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_15_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -274,6 +274,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_13_110000) do
     t.index ["mob_id", "habilidad_id"], name: "index_mobs_has_habils_on_mob_id_and_habilidad_id"
   end
 
+  create_table "ordenados", force: :cascade do |t|
+    t.string "ordenable_type", null: false
+    t.bigint "ordenable_id", null: false
+    t.bigint "entidad_id", null: false
+    t.integer "list", null: false
+    t.integer "position"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "entidad_type"
+    t.index ["ordenable_type", "ordenable_id"], name: "index_ordenados_on_ordenable"
+    t.unique_constraint ["entidad_type", "entidad_id", "list", "position"], deferrable: :deferred, name: "uniq_ordenados_entidad_list_position"
+  end
+
   create_table "personajegroups", force: :cascade do |t|
     t.string "nombre"
     t.datetime "created_at", null: false
@@ -394,20 +407,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_13_110000) do
     t.string "owner_type", null: false
     t.bigint "owner_id", null: false
     t.index ["owner_type", "owner_id"], name: "index_pj_modificables_on_owner"
-  end
-
-  create_table "pj_ordenados", force: :cascade do |t|
-    t.string "ordenable_type", null: false
-    t.bigint "ordenable_id", null: false
-    t.bigint "personaje_id", null: false
-    t.integer "list", null: false
-    t.integer "position"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["ordenable_type", "ordenable_id", "list"], name: "index_pj_ordenados_on_ordenable_and_list", unique: true
-    t.index ["ordenable_type", "ordenable_id"], name: "index_pj_ordenados_on_ordenable"
-    t.index ["personaje_id", "list", "position"], name: "index_pj_ordenados_on_personaje_list_position"
-    t.unique_constraint ["personaje_id", "list", "position"], deferrable: :deferred, name: "uniq_pj_ordenados_personaje_list_position"
   end
 
   create_table "pj_parte_cuerpos", force: :cascade do |t|

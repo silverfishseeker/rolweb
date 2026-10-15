@@ -9,7 +9,7 @@ class Pj::PersonajeHasClase < ApplicationRecord
   
   include Ordenable
   def ordenado_lists
-    [:pasivas]
+    [[personaje, :pasivas]]
   end
 
 end
