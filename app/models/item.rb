@@ -1,8 +1,8 @@
 class Item < ApplicationRecord
-  # atributes: nombre, coste, peso, efecto, image, usecategloot
+  # atributes: nombre, coste, peso, efecto, usecategloot
   has_rich_text :efecto # En vista de usuario usar full_efecto y no efecto
 
-  mount_image_uploader
+  has_one_image
 
   remove_attribute_if_checked :image
 

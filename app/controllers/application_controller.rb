@@ -2,6 +2,7 @@ include Maintenance
 
 class ApplicationController < ActionController::Base
   include AccessControl
+  include ActiveStorage::SetCurrent if EnvVars["IMAGE_STORAGE_BACKEND"] == "local" # URLs de Disk
   # Por defecto TODAS las acciones están restringidas a superadmin, hay que especificar
   # las que se quieran permitir a otros usuarios.
   

@@ -32,14 +32,14 @@ class Personaje < ApplicationRecord
   end
 
   def personajeHasHabilidads_by_clase
-    personajeHasHabilidads.ordered.includes(habilidad: [:categs, :mobs, :rich_text_efecto]).each_with_object({}) do |phh, hash|
+    personajeHasHabilidads.ordered.each_with_object({}) do |phh, hash|
       hash[phh.clase_id] ||= []
       hash[phh.clase_id] << phh
     end
   end
 
   def personajeHasItem_by_categ
-    personajeHasItems.ordered.includes(item: [:categs, :clases, :rich_text_efecto]).each_with_object({}) do |phi, hash|
+    personajeHasItems.ordered.each_with_object({}) do |phi, hash|
       next unless phi.item
       phi.item.categs.each do |categ|
         hash[categ.id] ||= []
@@ -49,7 +49,7 @@ class Personaje < ApplicationRecord
   end
 
   def peso_actual
-    personajeHasItems.includes(:item, :customitem).sum { |phi| (phi.item&.peso || phi.customitem&.peso || 0) * phi.cantidad }
+    personajeHasItems.sum { |phi| (phi.item&.peso || phi.customitem&.peso || 0) * phi.cantidad }
   end
 
   def peso_calculado
@@ -57,7 +57,7 @@ class Personaje < ApplicationRecord
   end
 
   def peso_modificador_item
-    personajeHasItems.includes(:customitem).find { |phi| phi.customitem&.nombre == PESO_MODIFICADOR_NOMBRE }
+    personajeHasItems.find { |phi| phi.customitem&.nombre == PESO_MODIFICADOR_NOMBRE }
   end
 
   def calculado_rango(clave)
@@ -131,8 +131,9 @@ class Personaje < ApplicationRecord
       "Abdomen" => 0
     }
 
+    tipos_estadistic = Pj::TipoEstadistic.where(clave: base_stats).index_by(&:clave)
     base_stats.each do |clave|
-      tipo_estadistic = Pj::TipoEstadistic.find_by(clave: clave)
+      tipo_estadistic = tipos_estadistic[clave]
       next unless tipo_estadistic
       estadistics.build(
         tipoEstadistic: tipo_estadistic,
@@ -141,16 +142,18 @@ class Personaje < ApplicationRecord
         modificable: Pj::Modificable.new(passive_mod: 0, active_mod: 0)
       )
     end
+    tipos_calculado = Pj::TipoCalculado.where(clave: base_calcs).index_by(&:clave)
     base_calcs.each do |clave|
-      tipo_calculado = Pj::TipoCalculado.find_by(clave: clave)
+      tipo_calculado = tipos_calculado[clave]
       next unless tipo_calculado
       calculados.build(
         tipoCalculado: tipo_calculado,
         modificable: Pj::Modificable.new(passive_mod: 0, active_mod: 0)
       )
     end
+    tipos_rango = Pj::TipoRango.where(clave: base_rangos).index_by(&:clave)
     base_rangos.each do |clave|
-      tipo_rango = Pj::TipoRango.find_by(clave: clave)
+      tipo_rango = tipos_rango[clave]
       next unless tipo_rango
       calculados.build(
         rango: Pj::Rango.new(

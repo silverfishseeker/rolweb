@@ -1,9 +1,8 @@
 <%=
   css_class = local_assigns[:css_class] || ""
-  if image.respond_to?(:not_found?) && image.not_found?
-    image_tag "imageLoadFail.png", class: css_class
-  elsif image.present?
-    image_tag image.url, class: css_class
+  if image.present?
+    image_tag imagen_url(image), class: css_class,
+        onerror: "this.onerror=null;this.src='#{image_path("imageLoadFail.png")}'" # this.onerror=null prevents infinite loop if the fallback image also fails to load
   else
     image_tag "FotoPorDefecto.png", class: css_class
   end

@@ -1,9 +1,9 @@
 class Clase < ApplicationRecord
-  # atributes: nombre, efecto, descripcion, image, oculto, raza, radical
+  # atributes: nombre, efecto, descripcion, oculto, raza, radical
   has_rich_text :efecto
   has_rich_text :descripcion
   
-  mount_image_uploader(mode: :cut_to_fit)
+  has_one_image mode: :cut_to_fit
 
   has_and_belongs_to_many :habilidads
   has_and_belongs_to_many :items

@@ -43,7 +43,7 @@
       <div class="pjv-section">
         <h3>Estado</h3>
         <div class="pjv-vars_container">
-          <% @x.calculados.includes(:ordenados).reject { |calc| calc.rango&.tipoRango&.clave == "peso" }.sort_by(&:ordenado_position).each do |calc| %>
+          <% @x.calculados.reject { |calc| calc.rango&.tipoRango&.clave == "peso" }.sort_by(&:ordenado_position).each do |calc| %>
             <div class="pjv-var">
               <span><%= calc.nombre %>: </span>
               <span>
@@ -86,7 +86,7 @@
           %>
         </div>
         <div class="pjv-vars_container pjv-vars_container-cuerpo">
-          <% @x.parteCuerpos.includes(:ordenados).sort_by(&:ordenado_position).each do |pc| %>
+          <% @x.parteCuerpos.sort_by(&:ordenado_position).each do |pc| %>
             <div class="pjv-var pjv-var-cuerpo
                 <%= "pjv-var-cuerpo-borrada" if pc.saludact <= 0 %>"
                 id="pcsalud-row-<%=pc.id%>">
@@ -157,7 +157,7 @@
           </div>
           <div id="tab-pasivas" class="pj-tab_pane">
             <% (
-                @x.personajeHasClases.includes(:ordenados) +
+                @x.personajeHasClases +
                 @personaje_has_habilidads.select { |phh| phh.habilidad.tipo == 1 }
               ).sort_by(&:ordenado_position).each do |phc_phh| %>
               <% if phc_phh.is_a?(Pj::PersonajeHasClase) %>

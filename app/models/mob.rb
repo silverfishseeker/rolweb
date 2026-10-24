@@ -1,9 +1,9 @@
 class Mob < ApplicationRecord
-    # atributes: nombre, descripcion, cuerpo, image, estabilidad, armaduraMagica, penetracionFisica, penetracionMagica, sangre, oro
+    # atributes: nombre, descripcion, cuerpo, estabilidad, armaduraMagica, penetracionFisica, penetracionMagica, sangre, oro
     has_rich_text :descripcion
     has_rich_text :cuerpo
     
-    mount_image_uploader
+    has_one_image
 
     has_many :mob_has_items, dependent: :destroy
     accepts_nested_attributes_for :mob_has_items, allow_destroy: true

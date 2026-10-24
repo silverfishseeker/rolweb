@@ -3,9 +3,9 @@ class InfoController < ApplicationController
     configure_access level: :unlogged
 
     def home
-        @clase_image = error_coalesce{ Clase.where("oculto IS FALSE AND image IS NOT NULL").order("RANDOM()").first.image }
-        @habilidad_image = error_coalesce{Habilidad.where("image IS NOT NULL").order("RANDOM()").first.image}
-        @item_image = error_coalesce{ Item.where("image IS NOT NULL").order("RANDOM()").first.image }
+        @clase_image = error_coalesce{ Clase.where(oculto: false).joins(:image_attachment).order("RANDOM()").first.image }
+        @habilidad_image = error_coalesce{ Habilidad.joins(:image_attachment).order("RANDOM()").first.image }
+        @item_image = error_coalesce{ Item.joins(:image_attachment).order("RANDOM()").first.image }
         @carousel_images = Picture.order("RANDOM()").limit(10).map(&:image)
     end
 

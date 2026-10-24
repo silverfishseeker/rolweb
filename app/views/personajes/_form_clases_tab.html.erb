@@ -17,7 +17,7 @@
           "form_clases",
           phClases: (
             Clase.order(:nombre).where(oculto: false) - 
-            @x.personajeHasClases.includes(:clase).map(&:clase)).map do |clase|
+            @x.personajeHasClases.map(&:clase)).map do |clase|
               clase.build_personaje_has_clase(@x) 
             end,
           destroy: "1",
@@ -28,7 +28,7 @@
     <% if @x.persisted?
           Clase.select(:id, :nombre).order(:nombre)
         else
-          Clase.includes(habilidads: [:categs, :mobs, :rich_text_efecto]).order(:nombre)
+          Clase.order(:nombre)
         end.each do |clase| %>
       <div class="pj-selected_list" id="habilidades-list-<%= clase.id %>" data-clase_id="<%= clase.id %>" data-loaded="<%= @x.persisted? ? "0" : "1" %>">
         <h3>Habilidades de <%= clase.nombre %></h3>

@@ -1,6 +1,6 @@
 class User < ApplicationRecord
   # atributes:
-  #   email, nombre, image
+  #   email, nombre
   #   encrypted_password, reset_password_token, reset_password_sent_at
   #   remember_created_at, rango
   
@@ -30,7 +30,7 @@ class User < ApplicationRecord
   end
 
 
-  mount_image_uploader
+  has_one_image
   
   has_many :personajes, dependent: :destroy
   has_and_belongs_to_many :viewPersonajes, class_name: "Personaje", join_table: "personajes_users"

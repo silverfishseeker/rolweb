@@ -5,9 +5,7 @@ require 'minitar'
 
 module Backup
 
-  # Excluimos images también. No queremos descargarlas por duplicado en el caso de que se use DatabaseimageUploader
-  # (fíjate que les estamos quitando las tablas de la lista con la resta de arrays)
-  DATA_TABLES = ActiveRecord::Base.connection.tables - ["schema_migrations", "ar_internal_metadata", "images", "restore_states"]
+  DATA_TABLES = ActiveRecord::Base.connection.tables - ["schema_migrations", "ar_internal_metadata", "restore_states"]
   BACKUPS_DIR = Rails.root.join("tmp", "backups")
   SPACE_NAMES = ["Pj", "Ritual"]
   FileUtils.mkdir_p(BACKUPS_DIR) unless Dir.exist?(BACKUPS_DIR)
@@ -24,13 +22,7 @@ module Backup
   end
   
   def self.images_dir(dir)
-    images_path = dir.join("images")
-    FileUtils.mkdir_p(images_path) unless Dir.exist?(images_path)
-    images_path
-  end
-
-  def self.images_ids_map_file(dir)
-    dir.join("images_ids_map.json")
+    dir.join("images")
   end
 
   def self.silence_sql
@@ -139,40 +131,12 @@ module Backup
       end
     ))
     
-    eager_load
-
-    if skip_images
-      Rails.logger.info "🖼️ Preparing images ids map file..."
-      references  = {}
-      ActiveRecord::Base.descendants.each do |model|
-        next unless model.respond_to?(:has_image_uploader)
-        refs_model = {}
-        model.find_each do |record|
-          refs_model[record.id] = record.read_attribute(:image)
-        end
-        references[model.name] = refs_model
-      end
-      File.write(Backup.images_ids_map_file(temp_dir), JSON.pretty_generate(references))
-
-    else
-      Rails.logger.info "🖼️ Dumping images from models..."
-      imgdir = Backup.images_dir(temp_dir)
-      ActiveRecord::Base.descendants.each do |model|
-        next unless model.respond_to?(:has_image_uploader)
-        model_imgdir = imgdir.join(model.name)
-        FileUtils.mkdir_p(model_imgdir)
-        metadata = []
-        model.find_each do |record|
-          img = record.image
-          next unless img
-          File.binwrite(model_imgdir.join(record.id.to_s), img.data)
-          metadata << {
-            id: record.id,
-            original_filename: img.nombre,
-            content_type: img.content_type || "application/octet-stream"
-          }
-        end
-        File.write(model_imgdir.join("images_meta.json"), JSON.pretty_generate(metadata))
+    unless skip_images
+      Rails.logger.info "🖼️ Dumping images..."
+      imgdir = images_dir(temp_dir)
+      FileUtils.mkdir_p(imgdir)
+      ActiveStorage::Blob.find_each do |blob|
+        File.binwrite(imgdir.join(blob.key), blob.download)
       end
       Rails.logger.info "✅ Images downloaded."
     end
@@ -209,7 +173,7 @@ module Backup
 
   require "active_record/fixtures"
   def self.brave_restore(restore_dir, allow_missing_imgs, skip_gifs, max_file_size_mb, gc, is_rollback: false)
-    images_ids_map_file = Backup.images_ids_map_file(restore_dir)
+    imgdir = images_dir(restore_dir)
 
     if !is_rollback && RestoreState.get
       Rails.logger.info "⏭️ Restore state detected, skipping DB deletion, BD restoring and images deletion..."
@@ -233,22 +197,13 @@ module Backup
         end
       end
 
-      if !images_ids_map_file.exist?
+      if imgdir.exist?
         Rails.logger.info "🗑️ Deleting images..."
-        SilverImageUploader.clear_all!
+        ActiveStorage::Blob.service.delete_prefixed("")
       end
     end
 
-    if images_ids_map_file.exist?
-      Rails.logger.info "🖼️ Restoring images from ids map file..."
-      JSON.parse(File.read(images_ids_map_file)).each do |model_name, refs|
-        model = model_name.safe_constantize
-        refs.each do |record_id, image_id|
-          model.find(record_id).update_column(:image, image_id)
-        end
-      end
-
-    else
+    if imgdir.exist? # backups sin imágenes no tocan el bucket
       Rails.logger.info "📷 Restoring images..."
       resume_state_index = RestoreState.get || 0
       restore_index = 0
@@ -258,76 +213,46 @@ module Backup
         Rails.logger.info "Using max size: #{max_file_size_mb}MB"
       end
 
-      imgdir = images_dir(restore_dir)
-      temp_path = imgdir.join("uploading_image")
+      ActiveStorage::Blob.find_each do |blob| # find_each ordena por id: estable para resume
+        GC.start if gc
 
-      imgdir.children.each do |model_dir|
-        next unless model_dir.directory?
-        Rails.logger.info "  Model_dir: #{model_dir}"
-        model = model_dir.basename.to_s.safe_constantize
-        records = model.all.index_by(&:id)
-        metadata = JSON.parse(File.read(model_dir.join("images_meta.json")))
-        SilverImageUploader.warn_on_remove_missing = false
-        metadata.each do |entry|
-          GC.start if gc
+        restore_index += 1
+        
+        if restore_index <= resume_state_index
+          Rails.logger.info "    Skipping entry: index(#{restore_index}) key(#{blob.key})"
+          next
+        end
+        
+        Rails.logger.info "    Entry: index(#{restore_index}) key(#{blob.key})"
 
-          restore_index+=1
-          
-          if restore_index <= resume_state_index
-            Rails.logger.info "    Skipping entry: index(#{restore_index}) id(#{entry["id"]})"
+        begin
+          file_path = imgdir.join(blob.key)
+
+          if max_file_size_mb
+            file_size_mb = File.size(file_path).to_f / (1024 * 1024)
+            if file_size_mb > max_file_size_mb
+              Rails.logger.warn "      Skipping, size #{file_size_mb.round(2)}MB"
+              next
+            end
+          end
+
+          if skip_gifs && blob.content_type == "image/gif"
+            Rails.logger.warn "      Skipping gif"
             next
           end
-          
-          Rails.logger.info "    Entry: index(#{restore_index}) id(#{entry["id"]})"
 
-          begin
-            id = entry["id"]
-            file_path = model_dir.join(id.to_s)
-
-            if max_file_size_mb 
-              file_size_mb = File.size(file_path).to_f / (1024 * 1024)
-              if file_size_mb > max_file_size_mb
-                Rails.logger.warn "      Skipping, size #{file_size_mb.round(2)}MB"
-                next
-              end
-            end
-
-            if entry["content_type"] == "image/gif"
-              Rails.logger.info "    It is GIF"
-              if skip_gifs
-                Rails.logger.warn "      Entry: id(#{entry["id"]}) is a gif, skipping because skip_gifs=#{skip_gifs}"
-                next
-              end
-              FileUtils.cp(file_path, temp_path)
-            else
-              system("convert #{file_path} -strip #{temp_path}")
-            end
-
-            record = records[id]
-            File.open(temp_path) do |f|
-              record.image = ActionDispatch::Http::UploadedFile.new(
-                filename: entry["original_filename"],
-                type: entry["content_type"],
-                tempfile: f
-              )
-              record.save!
-            end
-
-            RestoreState.set restore_index
-            Rails.logger.info "    RestoreState saved, index: #{restore_index}"
-          rescue => e
-            backtrace = allow_missing_imgs ? "\n#{e.backtrace.join("\n")}" : ""
-            Rails.logger.error "    Error uploading. Sikipping. id(#{entry["id"]}) filename(#{entry["original_filename"]}) Error: #{e.message} #{backtrace}"
-            unless allow_missing_imgs
-              SilverImageUploader.warn_on_remove_missing = true
-              raise e
-            end
-            restore_index+=1
+          File.open(file_path, "rb") do |f|
+            blob.service.upload(blob.key, f, checksum: blob.checksum, **blob.service_metadata)
           end
+
+          RestoreState.set restore_index
+        rescue => e
+          backtrace = allow_missing_imgs ? "\n#{e.backtrace.join("\n")}" : ""
+          Rails.logger.error "    Error uploading. Skipping. key(#{blob.key}) filename(#{blob.filename}) Error: #{e.message} #{backtrace}"
+          raise e unless allow_missing_imgs
         end
-        SilverImageUploader.warn_on_remove_missing = true
-        RestoreState.set nil
       end
+      RestoreState.set nil
     end
 
     Rails.logger.info "🔢 Resetting ID sequences..."

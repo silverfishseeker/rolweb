@@ -5,7 +5,7 @@
     <h3>Inventario</h3>
     <div class="carta-grid_container carta-grid_container_form_habilidad detalle_section"
         id="items-list-alive">
-      <% @x.personajeHasItems.includes(item: [:clases, :rich_text_efecto]).each do |ph_item| %>
+      <% @x.personajeHasItems.each do |ph_item| %>
         <% next unless ph_item.item%>
         <%= render "form_item", phi: ph_item, categ_id: "pj", destroy: "0" %>
       <% end %>
@@ -16,7 +16,7 @@
     <% categs = (
         @x.persisted? ?
         Categ.select(:id, :nombre) :
-        Categ.includes(items: [:clases, :rich_text_efecto])
+        Categ.all
     ).order(:nombre) %>
 
     <h3>Selecciona categoría</h3>
@@ -37,7 +37,7 @@
           <div class="carta-grid_container carta-grid_container_form_habilidad"
               id="items-list-<%= ct.id %>-destroy">
             <% if !@x.persisted? %>
-              <% ct.items.reject { |item| owned_item_ids.include?(item.id) }.map { |item| item.build_personaje_has_item(@x) }.each do |ph_item| %>
+              <% ct.items_por_coste.reject { |item| owned_item_ids.include?(item.id) }.map { |item| item.build_personaje_has_item(@x) }.each do |ph_item| %>
                 <%= render "form_item", phi: ph_item, categ_id: ct.id, destroy: "1" %>
               <% end %>
             <% end %>

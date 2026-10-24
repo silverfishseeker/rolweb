@@ -54,7 +54,7 @@
       <br>
       <div class="checkbox-danger">
         <%= check_box_tag :use_max_file_size, "1", false, id: "use_max_file_size", class: "toggleable" %>
-        <%= number_field_tag :max_file_size_mb, ImageUploaderConfig.backup_upload_max_file_size_mb, min: 1, class: "input-danger" %>
+        <%= number_field_tag :max_file_size_mb, EnvVars["BACKUP_UPLOAD_MAX_FILE_SIZE_MB"], min: 1, class: "input-danger" %>
         <%= label_tag :use_max_file_size, "Activar límite de tamaño de archivo (MB)" %>
       </div>
       <br>

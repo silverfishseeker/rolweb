@@ -4,7 +4,7 @@
   <br>
   <div class="dashboard">
     <div class="dashboard-left">
-      <% if @x.image %>
+      <% if @x.image.attached? %>
           <%= render "shared/image", image: @x.image, css_class: "user-avatar" %>
       <% else %>
           <i> Aún no tienes imagen de avatar. </i>

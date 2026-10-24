@@ -98,3 +98,5 @@ gem "devise", "~> 4.9"
 gem "dotenv", "~> 3.1"
 
 gem "mailgun-ruby", "~> 1.4"
+
+gem "goldiloader", "~> 6.0" # precarga automática de asociaciones (disminuye el número de queries)

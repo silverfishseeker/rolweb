@@ -1,7 +1,7 @@
 <a
     class="<%= local_assigns[:cssclass] || "" %>"
     target="_blank" <%# target="_blank" : nueva pestaña del navegador %>
-    href="<%= image.present? ? image.url : "#" %>"
+    href="<%= image.present? ? imagen_url(image) : "#" %>"
     >
     <%= render "shared/image", image: image %>
 </a>

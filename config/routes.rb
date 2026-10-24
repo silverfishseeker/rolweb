@@ -54,8 +54,6 @@ Rails.application.routes.draw do
     end
   end
 
-  get 'images/:id/download', to: 'images#download', as: 'download_image'
-
   get '/estadosAlterados', to: 'info#estadosAlterados'
   get '/clases-arbol', to: 'info#arbol'
   get '/get_random_element', to: 'info#get_random_element'
@@ -65,7 +63,6 @@ Rails.application.routes.draw do
   get '/items_no_categ', to: 'admin#items_no_categ'
   get '/habilidads_ocultas', to: 'admin#habilidads_ocultas'
   get '/habilidads_sueltas', to: 'admin#habilidads_sueltas'
-  get '/delete_disk_cache', to: 'admin#delete_disk_cache'
   get '/delete_all_cache', to: 'admin#delete_all_cache'
   get '/delete_session_data', to: 'admin#delete_session_data'
   get '/reset_cuento_relations', to: 'admin#reset_cuento_relations'

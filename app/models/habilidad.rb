@@ -2,7 +2,7 @@ class Habilidad < ApplicationRecord
   # atributes: nombre, nivel, efecto, oculto, tipo
   has_rich_text :efecto
 
-  mount_image_uploader
+  has_one_image
   remove_attribute_if_checked :image
 
   has_and_belongs_to_many :clases

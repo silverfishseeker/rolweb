@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_15_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_15_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -86,7 +86,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_15_120000) do
     t.string "nombre"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "image"
     t.boolean "oculto", default: false, null: false
     t.boolean "raza", default: false, null: false
     t.boolean "radical", default: false, null: false
@@ -210,7 +209,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_15_120000) do
     t.datetime "updated_at", null: false
     t.boolean "oculto", default: false
     t.integer "tipo"
-    t.string "image"
   end
 
   create_table "habilidads_items", id: false, force: :cascade do |t|
@@ -227,20 +225,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_15_120000) do
     t.index ["mob_id", "habilidad_id"], name: "index_habilidads_mobs_on_mob_id_and_habilidad_id"
   end
 
-  create_table "images", force: :cascade do |t|
-    t.binary "data"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "nombre"
-  end
-
   create_table "items", force: :cascade do |t|
     t.string "nombre"
     t.decimal "coste"
     t.decimal "peso"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "image"
     t.boolean "usecategloot", default: true
   end
 
@@ -256,7 +246,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_15_120000) do
 
   create_table "mobs", force: :cascade do |t|
     t.string "nombre"
-    t.string "image"
     t.integer "estabilidad"
     t.integer "armaduraMagica"
     t.integer "penetracionFisica"
@@ -323,7 +312,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_15_120000) do
 
   create_table "pictures", force: :cascade do |t|
     t.string "nombre"
-    t.string "image"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "personaje_id"
@@ -528,7 +516,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_15_120000) do
     t.bigint "habilidades_independientes_clase_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "image"
     t.bigint "reglas_documento_id"
     t.bigint "ayuda_documento_id"
     t.bigint "avisolegal_documento_id"
@@ -552,7 +539,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_15_120000) do
     t.datetime "confirmed_at"
     t.datetime "confirmation_sent_at"
     t.string "unconfirmed_email"
-    t.string "image"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true

@@ -7,7 +7,7 @@ class SystemSetting < ApplicationRecord
     SystemSetting.instance.image
   end
   
-  mount_image_uploader mode: :original # Arbol de Clases
+  has_one_image mode: :original # Arbol de Clases
 
   belongs_to :habilidades_independientes_clase, # Clase de Habilidades Independientes
              class_name: "Clase",

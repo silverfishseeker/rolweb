@@ -42,8 +42,6 @@
         <%= link_to "Ítems sin categoría", "/items_no_categ"%>
         <br>
         <br>
-        <%= link_to "Borrar caché de disco", "/delete_disk_cache" %>
-        <br>
         <%= link_to "Borrar toda la cahé de memoria", "/delete_all_cache" %>
         <br>
         <%= link_to "Borrar datos de sesión", "/delete_session_data" %>
@@ -91,13 +89,13 @@
 
     <div class="admin-column admin-column-small">
         <%= render "shared/modal",
-            buttom_content: "Configuación de SilverImageUploader",
-            header_text: "Configuación de SilverImageUploader",
+            buttom_content: "Configuración de imágenes",
+            header_text: "Configuración de imágenes (Active Storage)",
             index: "conf1" do %>
-                uploader: <%= ImageUploaderConfig.uploader.class%> <br>
-                cache_type: <%= ImageUploaderConfig.cache_type%> <br>
-                memory_size: <%= ImageUploaderConfig.memory_size%> <br>
-                backup_upload_max_file_size_mb: <%= ImageUploaderConfig.backup_upload_max_file_size_mb%> 
+                servicio: <%= Rails.configuration.active_storage.service %> (<%= ActiveStorage::Blob.service.class %>) <br>
+                url pública: <%= EnvVars["S3_PUBLIC_URL"] %> <br>
+                imágenes: <%= ActiveStorage::Blob.count %> <br>
+                backup_upload_max_file_size_mb: <%= EnvVars["BACKUP_UPLOAD_MAX_FILE_SIZE_MB"] %>
         <% end %>
         <br><br>
         <%= render "shared/modal",

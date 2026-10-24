@@ -25,6 +25,7 @@ module Rolweb
     # Configure the quality of WebP images
     # max is 100 but it doesn't guarantee no loss on quality
     config.webp_quality = 80
+    config.active_storage.variant_processor = :mini_magick # no hay libvips
 
     config.i18n.default_locale = :es
   end

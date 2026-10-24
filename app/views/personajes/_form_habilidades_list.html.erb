@@ -75,7 +75,7 @@
         <br>
         <br>
         <select name="<%= base_name %>[clase_id]" id="<%= divID %>-clase">
-          <% Clase.order(:nombre).each do |clase| %>
+          <% (@clases_opciones ||= Clase.order(:nombre).to_a).each do |clase| %>
             <option value="<%= clase.id %>" <%= "selected" if clase.id == clase_id %>>
               <%= clase.nombre %>
             </option>

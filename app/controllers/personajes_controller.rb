@@ -52,8 +52,8 @@ class PersonajesController < ModelController
   def show
     # Se cargan una sola vez y en la vista se filtran/agrupan en memoria (antes se
     # repetía la misma consulta con distintos where para cada pestaña/sección).
-    @personaje_has_habilidads = @x.personajeHasHabilidads.includes(:ordenados, habilidad: [:categs, :mobs, :rich_text_efecto])
-    @personaje_has_items = @x.personajeHasItems.includes(:ordenados, :customitem, item: [:categs, :clases, :rich_text_efecto])
+    @personaje_has_habilidads = @x.personajeHasHabilidads
+    @personaje_has_items = @x.personajeHasItems
       .reject { |phi| phi.customitem&.nombre == Personaje::PESO_MODIFICADOR_NOMBRE }
   end
 
@@ -66,7 +66,7 @@ class PersonajesController < ModelController
     when "clases_tab"
       render partial: "form_clases_tab"
     when "habilidades_for_clase"
-      clase = Clase.includes(habilidads: [:categs, :mobs, :rich_text_efecto]).find(params[:target_id])
+      clase = Clase.find(params[:target_id])
       phHabilidades = @x.personajeHasHabilidads_by_clase[clase.id] || []
       remaining_habilidades = (clase.habilidads.sort_by { |h| [h.nivel, h.nombre] } - phHabilidades.map(&:habilidad)
           ).map { |habilidad| habilidad.build_personaje_has_habilidad(@x, clase) }
@@ -74,9 +74,9 @@ class PersonajesController < ModelController
     when "items_tab"
       render partial: "form_items_tab"
     when "items_for_categ"
-      categ = Categ.includes(items: [:clases, :rich_text_efecto]).find(params[:target_id])
+      categ = Categ.find(params[:target_id])
       owned_item_ids = (@x.personajeHasItem_by_categ[categ.id] || []).map(&:item_id)
-      ph_items = categ.items.reject { |item| owned_item_ids.include?(item.id) }.map { |item| item.build_personaje_has_item(@x) }
+      ph_items = categ.items_por_coste.reject { |item| owned_item_ids.include?(item.id) }.map { |item| item.build_personaje_has_item(@x) }
       render partial: "form_items_for_categ", locals: { ph_items: ph_items, categ_id: categ.id }
     else
       raise "Sección de formulario desconocida: #{params[:section]}"
@@ -572,13 +572,13 @@ class PersonajesController < ModelController
       pic_params = params[:picture]
       picture = personaje.picture || personaje.build_picture
       picture.image = pic_params[:file] if pic_params[:file].present?
-      if picture.image.nil?
+      if !picture.image.attached?
         picture.destroy if picture.persisted?
         personaje.picture = nil
       else
         picture.nombre =
             pic_params[:nombre].presence ||
-            (File.basename(picture.image.nombre.to_s, ".*").presence if picture.image) ||
+            File.basename(picture.image.filename.to_s, ".*").presence ||
             "Imagen de #{personaje.nombre}"
         picture.etiquets = Etiquet.find(pic_params[:etiquet_ids].reject(&:blank?))
         picture.save!

@@ -13,9 +13,12 @@
 
 <div class="admin-cuerpo">
   <%
-    total_clases = Ritual::RitualClase.includes(:ritual_clase_rel_rituals).map { |c| c.ritual_clase_rel_rituals.sum(:cantidad) }.sum
-    total_costes = Ritual::RitualCoste.includes(:ritual_coste_rel_rituals).map { |c| c.ritual_coste_rel_rituals.sum(:cantidad) }.sum
-    total_niveles = Ritual::RitualNivel.includes(:ritual_nivel_rel_rituals).map { |c| c.ritual_nivel_rel_rituals.sum(:cantidad) }.sum
+    usos_clases = Ritual::RitualClaseRelRitual.group(:ritual_clase_id).sum(:cantidad)
+    usos_costes = Ritual::RitualCosteRelRitual.group(:ritual_coste_id).sum(:cantidad)
+    usos_niveles = Ritual::RitualNivelRelRitual.group(:ritual_nivel_id).sum(:cantidad)
+    total_clases = usos_clases.values.sum
+    total_costes = usos_costes.values.sum
+    total_niveles = usos_niveles.values.sum
     total_total = total_clases + total_costes + total_niveles
   %>
   <div class="column">
@@ -30,7 +33,7 @@
       </thead>
       <tbody>
         <% Ritual::RitualClase.all.each do |clase| %>
-          <% total = clase.ritual_clase_rel_rituals.sum(:cantidad) %>
+          <% total = usos_clases[clase.id].to_i %>
           <% porcentaje = total_clases > 0 ? ((total.to_f / total_clases) * 100).round(1) : 0 %>
           <tr>
             <td><%= clase.valor %></td>
@@ -59,7 +62,7 @@
       </thead>
       <tbody>
         <% Ritual::RitualCoste.all.each do |coste| %>
-          <% total = coste.ritual_coste_rel_rituals.sum(:cantidad) %>
+          <% total = usos_costes[coste.id].to_i %>
           <% porcentaje = total_costes > 0 ? ((total.to_f / total_costes) * 100).round(1) : 0 %>
           <tr>
             <td><%= coste.valor %></td>
@@ -88,7 +91,7 @@
       </thead>
       <tbody>
         <% Ritual::RitualNivel.all.each do |nivel| %>
-          <% total = nivel.ritual_nivel_rel_rituals.sum(:cantidad) %>
+          <% total = usos_niveles[nivel.id].to_i %>
           <% porcentaje = total_niveles > 0 ? ((total.to_f / total_niveles) * 100).round(1) : 0 %>
           <tr>
             <td><%= nivel.valor %></td>

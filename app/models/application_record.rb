@@ -1,6 +1,6 @@
 class ApplicationRecord < ActiveRecord::Base
   primary_abstract_class
-  include SilverImageUploaderMounter
+  include HasOneImage
   include RemoveAttributeIfChecked
 
   class_attribute :pending_propagations, default: 0
