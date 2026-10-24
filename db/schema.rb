@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_24_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_24_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -299,16 +299,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_24_120000) do
     t.integer "nivel_estadisticas"
     t.integer "nivel_otro"
     t.boolean "is_public"
-    t.integer "oro", default: 0, null: false
+    t.decimal "oro", default: "0.0", null: false
     t.bigint "personajegroup_id"
     t.bigint "icono_id"
     t.index ["personajegroup_id"], name: "index_personajes_on_personajegroup_id"
     t.index ["user_id"], name: "index_personajes_on_user_id"
-  end
-
-  create_table "personajes_users", id: false, force: :cascade do |t|
-    t.bigint "user_id", null: false
-    t.bigint "personaje_id", null: false
   end
 
   create_table "pictures", force: :cascade do |t|
