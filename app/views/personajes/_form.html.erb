@@ -214,33 +214,9 @@
             </div>
 
             <div>
-              <% if @x.picture %>
-                <%= render "shared/image_with_link", image: @x.picture.image, cssclass: "pj-image" %>
-              <% else %>
-                <div class="pj-image-placeholder">Sin imagen</div>
-              <% end %>
+              <%= render "personajes/form_picture", campo: :picture, titulo: "Imagen", de: "de la imagen" %>
               <br>
-              <div>
-                <%= label_tag  "picture_file", "Subir imagen" %>
-                <%= file_field_tag "picture[file]" %>
-                <br><br>
-                <%= label_tag  "picture_nombre", "Título de la imagen" %>
-                <%= text_field_tag "picture[nombre]", @x.picture&.nombre %>
-                <br><br>
-                <%= render "shared/modal",
-                    buttom_content: "Editar etiquetas de la imagen",
-                    header_text: "Etiquetas de la imagen de #{@x.nombre}",
-                    index: "picture_etiquets" do %>
-                  <div class="pj-modal_checkbox_list">
-                    <%= collection_check_boxes :picture, :etiquet_ids, Etiquet.all, :id, :nombre, checked: @x.picture&.etiquet_ids || [] do |etiquet| %>
-                      <div>
-                        <%= etiquet.check_box %>
-                        <%= etiquet.label %>
-                      </div>
-                    <% end %>
-                  </div>
-                <% end %>
-              </div>
+              <%= render "personajes/form_picture", campo: :icono, titulo: "Icono", de: "del icono", eliminar: true %>
             </div>
           </section>
           <br>

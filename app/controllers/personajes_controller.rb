@@ -94,7 +94,7 @@ class PersonajesController < ModelController
 
   def check_ownership
     (@x.user == current_user) ||  
-    (require_level(:master) && 
+    (has_level?(:master) && 
       @x.personajegroup.present? &&
       @x.personajegroup.users.exists?(current_user&.id) ||
       require_level(:admin)) # Debe de ejecutarse el último porque envía redireccón al fallar
@@ -567,19 +567,19 @@ class PersonajesController < ModelController
     return unless require_level :player ||
         (require_level :admin if params[:user_id].present? && params[:user_id].to_i != current_user.id)
 
-    # PICTURE
-    if params[:picture].present?
-      pic_params = params[:picture]
-      picture = personaje.picture || personaje.build_picture
+    # PICTURE E ICONO
+    { picture: "Imagen", icono: "Icono" }.each do |assoc, nombre_defecto|
+      pic_params = params[assoc]
+      picture = personaje.public_send(assoc) || personaje.public_send("build_#{assoc}")
       picture.image = pic_params[:file] if pic_params[:file].present?
-      if !picture.image.attached?
+      if pic_params[:remove] == "1" || !picture.image.attached?
         picture.destroy if picture.persisted?
-        personaje.picture = nil
+        personaje.public_send("#{assoc}=", nil)
       else
         picture.nombre =
             pic_params[:nombre].presence ||
             File.basename(picture.image.filename.to_s, ".*").presence ||
-            "Imagen de #{personaje.nombre}"
+            "#{nombre_defecto} de #{personaje.nombre}"
         picture.etiquets = Etiquet.find(pic_params[:etiquet_ids].reject(&:blank?))
         picture.save!
       end

@@ -87,6 +87,17 @@
   <br>
 
   <div>
+    <%= form.label :icono %><br>
+    <%= form.file_field :icono %>
+  </div>
+  <% if mob.icono.attached? %>
+    <%= render "shared/image", image: mob.icono %>
+    <br>
+    <%= form.check_box :remove_icono %> Eliminar icono
+  <% end %>
+  <br>
+
+  <div>
     <%= form.submit %>
   </div>
 <% end %>

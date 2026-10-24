@@ -7,7 +7,10 @@
 <% end %>
 
 <div class="clase-main">
-    <%= render "mob", mob: @x %>
+    <div class="mob-show-fila">
+        <%= render "mob", mob: @x %>
+        <%= render "shared/icono", modelo: @x %>
+    </div>
 <div>
 <br>
 

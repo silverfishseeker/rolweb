@@ -11,6 +11,11 @@ class Personaje < ApplicationRecord
   belongs_to :user
   belongs_to :personajegroup, optional: true
   has_one :picture, dependent: :destroy, autosave: true
+  belongs_to :icono, class_name: "Picture", optional: true, dependent: :destroy, autosave: true
+
+  def icono_o_imagen
+    (icono || picture)&.image
+  end
 
   has_many :estadistics,
     -> { joins(:tipoEstadistic).order("pj_meta_tipos.orden ASC") }, # scope to order, applied on call

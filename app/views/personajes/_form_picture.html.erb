@@ -1,0 +1,34 @@
+<%# Expected params: campo (:picture o :icono), titulo, de, (optional) eliminar %>
+<% picture = @x.public_send(campo) %>
+<h4><%= titulo %></h4>
+<% if picture %>
+  <%= render "shared/image_with_link", image: picture.image, cssclass: "pj-image" %>
+<% else %>
+  <div class="pj-image-placeholder">Sin <%= titulo.downcase %></div>
+<% end %>
+<br>
+<div>
+  <%= label_tag  "#{campo}_file", "Subir #{titulo.downcase}" %>
+  <%= file_field_tag "#{campo}[file]" %>
+  <% if local_assigns[:eliminar] && picture %>
+    <br>
+    <%= check_box_tag "#{campo}[remove]", "1" %> <%= label_tag "#{campo}_remove", "Eliminar #{titulo.downcase}" %>
+  <% end %>
+  <br><br>
+  <%= label_tag  "#{campo}_nombre", "Título #{de}" %>
+  <%= text_field_tag "#{campo}[nombre]", picture&.nombre %>
+  <br><br>
+  <%= render "shared/modal",
+      buttom_content: "Editar etiquetas #{de}",
+      header_text: "Etiquetas #{de} de #{@x.nombre}",
+      index: "#{campo}_etiquets" do %>
+    <div class="pj-modal_checkbox_list">
+      <%= collection_check_boxes campo, :etiquet_ids, Etiquet.all, :id, :nombre, checked: picture&.etiquet_ids || [] do |etiquet| %>
+        <div>
+          <%= etiquet.check_box %>
+          <%= etiquet.label %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

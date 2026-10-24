@@ -80,7 +80,9 @@ class ModelController < ApplicationController
       Rails.logger.error error_message
       Rails.logger.error e.backtrace.join("\n")
       flash[:alert] = error_message
-      data = params[tipo.model_name.param_key]&.except(:image)
+      data = params[tipo.model_name.param_key]&.reject do |_, value|
+        value.is_a?(ActionDispatch::Http::UploadedFile) # los archivos no caben en el flash
+      end
       flash[:form_data] = data if data.to_s.bytesize < 2000
       redirect_to  action: action_to_redirect, id: params[:id] unless performed?
     end

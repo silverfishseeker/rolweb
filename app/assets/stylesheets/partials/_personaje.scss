@@ -146,6 +146,9 @@
   display: block;
 }
 
+.pj-form img {
+  max-height: none; // anula el límite de altura de "form img"
+}
 .pj-image img {
   border-radius: 6px;
   margin-top: 20px;

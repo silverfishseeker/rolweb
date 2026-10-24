@@ -4,6 +4,12 @@ class Mob < ApplicationRecord
     has_rich_text :cuerpo
     
     has_one_image
+    has_one_image :icono
+    remove_attribute_if_checked :icono
+
+    def icono_o_imagen
+        icono.attached? ? icono : image
+    end
 
     has_many :mob_has_items, dependent: :destroy
     accepts_nested_attributes_for :mob_has_items, allow_destroy: true

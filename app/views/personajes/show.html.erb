@@ -287,6 +287,7 @@
                   seq_key: "personaje-oro",
                   update_url: update_field_personaje_path(@x, field: "oro")
                 } %> </h3>
+          <%= render "shared/icono", modelo: @x %>
           <div class="pjv-alertas" id="alertas-personaje">
             <%= render "personajes/show_alertas", alertas: @x.alertas %>
           </div>
