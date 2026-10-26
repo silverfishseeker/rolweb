@@ -7,7 +7,11 @@ Rails.application.routes.draw do
   devise_for :users, controllers: {
     registrations: 'users/registrations'
   }
-  resources :users
+  resources :users do
+    member do
+      patch :verify
+    end
+  end
   
   resources :clases
   resources :habilidads

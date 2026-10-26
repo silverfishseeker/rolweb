@@ -37,6 +37,11 @@ class UsersController < ModelController
     end
   end
 
+  def verify
+    tipo.find(params[:id]).confirm
+    redirect_to users_path
+  end
+
   def destroy
     if !has_level?(:superadmin) && @x.rango == AccessControl::LVS[:admin]
       raise "No tienes permiso para eliminar a otros administradores."

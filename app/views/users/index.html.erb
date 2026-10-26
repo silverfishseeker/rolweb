@@ -25,6 +25,9 @@
           <td>
             <% if user.rango != AccessControl::LVS[:admin] || controller.has_level?(:superadmin) %>
               <%= link_to "Editar", edit_user_path(user), class: "btn btn-primary" %> |
+              <% if user.confirmed_at.blank? %>
+                <%= link_to "Verificar", verify_user_path(user), data: {turbo_method: :patch}, class: "btn btn-secondary" %> |
+              <% end %>
               <%= link_to "Eliminar", user_path(user), data: {turbo_method: :delete, turbo_confirm: "Are you sure?"}, class: "btn btn-danger" %>
             <% else %>
               —
