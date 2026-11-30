@@ -1,0 +1,8 @@
+<% content_for :title, "Editar #{@x.nombre}" %>
+<h1>Editando partida</h1>
+
+<div class="clase-main">
+  <%= render "form", partida: @x %>
+  <br>
+  <%= link_to "Volver", @x, class: "btn btn-primary" %>
+</div>

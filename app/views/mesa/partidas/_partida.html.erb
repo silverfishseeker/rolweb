@@ -1,0 +1,19 @@
+<div class="carta carta_clase texto_info">
+  <div class="carta-header">
+    <%= link_to partida.nombre, partida %>
+  </div>
+  <div class="carta-details">
+    <div class="carta-description carta-description_clase">
+      <strong>Master:</strong> <%= partida.user.nombre %>
+      <br>
+      <strong>Grupos:</strong>
+      <% if partida.personajegroups.any? %>
+        <% partida.personajegroups.each do |grupo| %>
+          <br> <%= grupo.nombre %>
+        <% end %>
+      <% else %>
+        <br> Esta partida aún no tiene grupos.
+      <% end %>
+    </div>
+  </div>
+</div>

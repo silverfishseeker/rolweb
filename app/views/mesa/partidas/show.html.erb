@@ -1,0 +1,24 @@
+<% content_for :title, @x.nombre %>
+<div class="clase-main">
+  <% if puede_gestionar? %>
+    <div>
+      <%= link_to "Editar", edit_mesa_partida_path(@x), class: "btn btn-primary" %>
+      <%= link_to "Eliminar", mesa_partida_path(@x), data: {turbo_method: :delete, turbo_confirm: "Are you sure?"}, class: "btn btn-danger" %>
+    </div>
+    <br>
+    <br>
+  <% end %>
+
+  <%= render @x %>
+  <br>
+
+  <% @x.personajegroups.each do |grupo| %>
+    <h3><%= grupo.nombre %></h3>
+    <% grupo.personajes.each do |pj| %>
+      <%= link_to pj.nombre, pj %><br>
+    <% end %>
+  <% end %>
+  <br>
+
+  <%= link_to "Volver", mesa_partidas_path, class: "btn btn-primary" %>
+</div>

@@ -1,0 +1,10 @@
+<%# Expected params: partidas, vacio (mensaje si no hay ninguna) %>
+<% if partidas.any? %>
+  <div class="carta-grid_container carta-grid_container_clase">
+    <% partidas.each do |partida| %>
+      <%= render partida %>
+    <% end %>
+  </div>
+<% else %>
+  <p><%= vacio %></p>
+<% end %>

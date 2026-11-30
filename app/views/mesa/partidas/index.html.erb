@@ -1,0 +1,19 @@
+<% content_for :title, "Partidas" %>
+<h1>Partidas</h1>
+<br>
+<div class="clase-main">
+  <% if @propias %>
+    <h2>Propietario</h2>
+    <%= render "listado", partidas: @propias, vacio: "No eres propietario de ninguna partida." %>
+    <br>
+  <% end %>
+
+  <h2>Participando</h2>
+  <%= render "listado", partidas: @participando, vacio: "No participas en ninguna partida." %>
+
+  <% if @todas %>
+    <br>
+    <h2>Todas</h2>
+    <%= render "listado", partidas: @todas, vacio: "No hay ninguna partida." %>
+  <% end %>
+</div>
