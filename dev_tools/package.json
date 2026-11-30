@@ -1,0 +1,12 @@
+{
+  "name": "rolweb-dev-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Herramientas de desarrollo auxiliares para rolweb (no forma parte de la app Rails).",
+  "scripts": {
+    "screenshots": "node screenshots.js"
+  },
+  "devDependencies": {
+    "playwright": "1.40.1"
+  }
+}
