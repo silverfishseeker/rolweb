@@ -51,6 +51,10 @@ Rails.application.routes.draw do
     resources :meta_tipos, controller: 'meta_tipos', path: 'rango', as: 'tipo_rangos', defaults: { tipo: 'rango' }
   end
 
+  namespace :mesa do
+    resources :partidas
+  end
+
   resource :profile, only: [:edit, :update, :destroy] do
     collection do
       get 'dashboard'

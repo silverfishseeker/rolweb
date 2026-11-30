@@ -108,6 +108,24 @@
           <% end %>
         </div>
 
+        <% if user_signed_in? %>
+          <div class="submenu">
+            <%= link_to "Partidas", mesa_partidas_path, class:"nblink" %>
+            <div class="submenu-content">
+              <% partidas = current_user.partidas.order(:nombre).pluck(:id, :nombre) %>
+              <% partidas.each do |id, nombre| %>
+                <%= link_to nombre, mesa_partida_path(id) %>
+              <% end %>
+              <% if partidas.empty? %>
+                <div class="submenu-aviso">No participas en ninguna partida.</div>
+              <% end %>
+              <% if controller.has_level?(:master) %>
+                <%= link_to "Nueva partida", new_mesa_partida_path, class:"mainLink" %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
         <% if controller.has_level?(:master) %>
           <div class="submenu">
             <%= link_to "Enemigos y seres", mobs_path, class:"nblink nblink_notSubMenu" %>

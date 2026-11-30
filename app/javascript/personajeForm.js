@@ -11,6 +11,7 @@ export function onTurboLoad() {
   warnUnsaved((setCantLeave) => {
     setCantLeave(true);
     form.querySelectorAll('input[type="submit"], button[type="submit"]').forEach(btn => btn.addEventListener("click", () => setCantLeave(false)));
+    document.querySelectorAll('a[data-turbo-method="delete"]').forEach(link => link.addEventListener("click", () => setCantLeave(false))); // Enlace "Eliminar" (fuera del form, no es un submit)
   });
 
   //tabs

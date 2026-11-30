@@ -7,7 +7,7 @@ module Backup
 
   DATA_TABLES = ActiveRecord::Base.connection.tables - ["schema_migrations", "ar_internal_metadata", "restore_states"]
   BACKUPS_DIR = Rails.root.join("tmp", "backups")
-  SPACE_NAMES = ["Pj", "Ritual"]
+  SPACE_NAMES = ["Pj", "Ritual", "Mesa"]
   FileUtils.mkdir_p(BACKUPS_DIR) unless Dir.exist?(BACKUPS_DIR)
 
 

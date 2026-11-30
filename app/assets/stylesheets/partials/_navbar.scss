@@ -118,6 +118,13 @@
     box-sizing: border-box;
 }
 
+.submenu-content .submenu-aviso {
+    color: var(--c_white);
+    background-color: var(--c_detalle);
+    padding: 10px;
+    white-space: nowrap;
+}
+
 .submenu-content a.mainLink {
     border-bottom: 3px solid var(--c_base);
     font-weight: bold;

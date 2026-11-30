@@ -31,9 +31,20 @@ class User < ApplicationRecord
 
 
   has_one_image
-  
+
   has_many :personajes, dependent: :destroy
+  has_many :partidas_propias, class_name: "Mesa::Partida", dependent: :destroy
   has_and_belongs_to_many :personajegroups
+
+  # Aquellas en las que tiene algún personaje en un grupo de la partida
+  def partidas_participando
+    Mesa::Partida.where(id: Mesa::Partida.joins(personajegroups: :personajes).where(personajes: { user_id: id }).select(:id))
+  end
+
+  # Las que posee o en las que participa
+  def partidas
+    Mesa::Partida.where(user_id: id).or(partidas_participando)
+  end
 
   def rango_nombre
     AccessControl::LEVELS_NAMES[rango] || "Inválido"

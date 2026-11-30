@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_24_140000) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_25_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -232,6 +232,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_24_140000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "usecategloot", default: true
+  end
+
+  create_table "mesa_partidas", force: :cascade do |t|
+    t.string "nombre"
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_mesa_partidas_on_user_id"
+  end
+
+  create_table "mesa_partidas_personajegroups", id: false, force: :cascade do |t|
+    t.bigint "partida_id"
+    t.bigint "personajegroup_id"
+    t.index ["partida_id"], name: "index_mesa_partidas_personajegroups_on_partida_id"
+    t.index ["personajegroup_id"], name: "index_mesa_partidas_personajegroups_on_personajegroup_id"
   end
 
   create_table "mob_has_items", force: :cascade do |t|
