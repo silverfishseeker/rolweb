@@ -15,6 +15,8 @@ Para ejecutarla en Docker, sigue estos pasos:
 
 4. Puedes acceder a la web en `localhost:80`. También puedes acceder a la base de datos en el puerto `5555`.  
 
+**Linux:** la imagen de MinIO corre como UID 65532, así que antes del primer `docker compose up` ejecuta `mkdir -p minio_data && sudo chown -R 65532:65532 minio_data`, o MinIO no podrá escribir en el bind mount.
+
 Existe un sistema de admin dentro de la página web para modificar los datos. Debes de establecer `admin_password` en los credenciales de rails para poder acceder a él y luego navegar a /adminsession/new.
 
 ## Modo Producción de Docker

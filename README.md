@@ -15,6 +15,8 @@ To run it in *Docker*, follow these steps:
 
 3. You can access the web interface at localhost:80. You may access the database on port 5555.
 
+**Linux:** the MinIO image runs as UID 65532, so before the first `docker compose up` run `mkdir -p minio_data && sudo chown -R 65532:65532 minio_data`, or MinIO cannot write to the bind mount.
+
 There is an admin system within the webpage for changing the data. You must set `admin_password` in rail's credentials to be able to access it, and then navigate to `/adminsession/new`.
 
 ## Docker Production mode

@@ -29,7 +29,7 @@ services:
     # command: ["sleep", "infinity"]
 
   minio:
-    image: minio/minio:RELEASE.2025-05-24T17-08-30Z-cpuv1
+    image: cgr.dev/chainguard/minio:latest
     ports:
       - "9000:9000"
       - "9001:9001"  # Web UI
