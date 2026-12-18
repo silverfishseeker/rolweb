@@ -2,6 +2,13 @@
 <% importJS "modals" %>
 <% content_for :main_content_class, 'main-content-margin_reduced' %>
 
+<% unless EnvVars.mail_configured? %>
+    <div class="flash-alert">
+        El correo no está configurado: no se enviará ningún email y los usuarios nuevos no podrán confirmar su cuenta.
+        Revisa las variables de entorno MAIL_* y MAILGUN_*: falta alguna o es incorrecta.
+    </div>
+<% end %>
+
 <h2>Estas funciones son solo de administrador</h2>
 
 <div class="texto_info admin-cuerpo">

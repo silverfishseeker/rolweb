@@ -21,14 +21,12 @@ if EnvVars.mail_configured?
     )
     ActionMailer::Base.delivery_method = :mailgun_api
   end
+else
+  ActionMailer::Base.perform_deliveries = false
+  ActionMailer::Base.before_action do
+    Thread.current[:mail_not_configured] = true
+  end
 end
 
 # This is for generting URLs within mailers. Needed for devise
 ActionMailer::Base.default_url_options = { host: EnvVars["APP_HOST"], port: 80 }
-
-ActionMailer::Base.before_action do
-  unless EnvVars.mail_configured?
-    message.perform_deliveries = false
-    Thread.current[:mail_not_configured] = true
-  end
-end

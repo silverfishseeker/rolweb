@@ -41,41 +41,11 @@ module EnvVars
     "S3_ENDPOINT",
     "S3_ACCESS_KEY_ID",
     "S3_SECRET_ACCESS_KEY",
-    "S3_BUCKET",
-    "MAIL_DELIVERY_METHOD",
-    "MAIL_DOMAIN"
+    "S3_BUCKET"
   ]
-
-  PRODUCTION_REQUIRED_VARS_SMTP = [
-    "MAIL_PASSWORD",
-    "MAIL_USER",
-    "MAIL_ADDRESS"
-  ]
-
-  PRODUCTION_REQUIRED_VARS_MAILGUN = [
-    "MAILGUN_API_KEY",
-    "MAILGUN_ENDPOINT"
-  ]
-
-  def self.check_vars(unset, vars)
-    vars.each do |key|
-      if self[key].blank?
-        unset << key
-      end
-    end
-  end
 
   def self.check_prodution_vars!
-    unset = []
-    check_vars unset, PRODUCTION_REQUIRED_VARS
-    case  self["MAIL_DELIVERY_METHOD"]
-    when  "smtp"
-      check_vars unset, PRODUCTION_REQUIRED_VARS_SMTP
-    when "mailgun_api"
-      check_vars unset, PRODUCTION_REQUIRED_VARS_MAILGUN
-    end
-
-    if unset.any?
+    if PRODUCTION_REQUIRED_VARS.select { |key| self[key].blank? }.any?
       raise EnvVarError, "The following environment variables " +
           "are required in production but are not set: #{unset.join(", ")}"
     end
@@ -114,12 +84,24 @@ module EnvVars
     end
   end
 
+
+  HOST_FORMAT = /\A(?!.*:\/\/)\S+\z/ # Sin espacios ni http://
+  MAIL_VARS = { # Variables de cada método de envío y su formato
+    "smtp" => {
+      "MAIL_ADDRESS" => HOST_FORMAT,
+      "MAIL_DOMAIN" => HOST_FORMAT,
+      "MAIL_USER" => /\A[^@\s]+\z/, # Sin @, se le añade MAIL_DOMAIN
+      "MAIL_PASSWORD" => /\S/
+    },
+    "mailgun_api" => {
+      "MAILGUN_API_KEY" => /\A\S+\z/,
+      "MAILGUN_ENDPOINT" => HOST_FORMAT,
+      "MAIL_DOMAIN" => HOST_FORMAT
+    }
+  }.freeze
+  
   def self.mail_configured?
-    case self["MAIL_DELIVERY_METHOD"]
-    when "smtp"
-      self["MAIL_USER"].present? && self["MAIL_DOMAIN"].present? && self["MAIL_PASSWORD"].present? && self["MAIL_ADDRESS"].present?
-    when "mailgun_api"
-      self["MAILGUN_API_KEY"].present?
-    end
+    vars = MAIL_VARS[self["MAIL_DELIVERY_METHOD"]]
+    vars.present? && vars.all? { |key, format| format.match?(self[key]) }
   end
 end
